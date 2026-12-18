@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Non-finite samples in parameters that are not plotted no longer drop draws from the selected parameters.
+- `--vars` keeps commas inside brackets, so a name such as `matrix[feature=x, class=A]` selects one column.
+
 ### Added
 
 - `rastro corner` and `rastro trace` commands for ArviZ InferenceData NetCDF files.

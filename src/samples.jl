@@ -19,7 +19,7 @@ struct Expanded
     columns_of::Dict{Symbol, Vector{Symbol}}
     chain::Vector{Int}
     draw::Vector{Int}
-    columns::Dict{Symbol, Vector{Float64}}
+    columns::Dict{Symbol, Vector{Union{Missing, Float64}}}
     rejected::Dict{Symbol, String}
 end
 
@@ -30,7 +30,8 @@ Load real-valued draws from an ArviZ InferenceData `.nc` file.
 
 `group` selects the NetCDF group. `vars` selects parameters in order; each name
 may be a variable (`theta`) or one expanded column (`theta[school=A]`). An empty
-`vars` keeps every plottable column. Unknown names, missing groups, and
+`vars` keeps every plottable column. A row is omitted only when a selected
+column is missing or non-finite. Unknown names, missing groups, and
 variables without `chain` and `draw` dimensions raise [`RastroError`](@ref).
 """
 function load_samples(
@@ -123,7 +124,7 @@ function expand_dataset(dataset, group::AbstractString)
             "group $group has no real-valued variables with chain and draw dimensions",
         ),
     )
-    chain, draw, columns = finish_columns(chain, draw, raw_columns)
+    chain, draw, columns = sort_samples(chain, draw, raw_columns)
     return Expanded(variables, columns_of, chain, draw, columns, rejected)
 end
 
@@ -282,14 +283,14 @@ end
 function sort_samples(
         chain::AbstractVector{<:Integer},
         draw::AbstractVector{<:Integer},
-        columns,
+        columns::AbstractDict{Symbol},
     )
     order = sortperm(collect(zip(chain, draw)))
     sorted_chain = chain[order]
     sorted_draw = draw[order]
     allunique(zip(sorted_chain, sorted_draw)) ||
         throw(RastroError("duplicate (chain, draw) samples"))
-    sorted = Dict{Symbol, Vector{Float64}}()
+    sorted = empty(columns)
     for (name, values) in columns
         sorted[name] = values[order]
     end
@@ -324,8 +325,11 @@ function select_samples(expanded::Expanded, requested::Vector{String})
     allunique(chosen) || throw(
         RastroError("parameter selection contains duplicates: $(join(chosen, ", "))"),
     )
-    subset = Dict{Symbol, Vector{Float64}}(name => expanded.columns[name] for name in chosen)
-    return SampleTable(chosen, expanded.chain, expanded.draw, subset)
+    subset = Dict{Symbol, Vector{Union{Missing, Float64}}}(
+        name => expanded.columns[name] for name in chosen
+    )
+    chain, draw, columns = finish_columns(expanded.chain, expanded.draw, subset)
+    return SampleTable(chosen, chain, draw, columns)
 end
 
 function unknown_parameter(name::AbstractString, expanded::Expanded)

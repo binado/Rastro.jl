@@ -50,6 +50,28 @@ function write_chain_major(path)
     return path
 end
 
+function write_unrelated_nan(path)
+    NCDataset(path, "c") do root
+        group = defGroup(root, "posterior")
+        defDim(group, "chain", 2)
+        defDim(group, "draw", 2)
+        chain = defVar(group, "chain", Int32, ("chain",))
+        draw = defVar(group, "draw", Int32, ("draw",))
+        chain[:] = Int32[1, 2]
+        draw[:] = Int32[1, 2]
+        mu = defVar(group, "mu", Float64, ("chain", "draw"))
+        mu[1, :] = [10.0, 20.0]
+        mu[2, :] = [30.0, 40.0]
+        theta = defVar(group, "theta", Float64, ("chain", "draw"))
+        theta[1, :] = [NaN, NaN]
+        theta[2, :] = [NaN, NaN]
+        eta = defVar(group, "eta", Float64, ("chain", "draw"))
+        eta[1, :] = [1.0, NaN]
+        eta[2, :] = [3.0, 4.0]
+    end
+    return path
+end
+
 function write_matrix(path)
     matrix = reshape(collect(101.0:124.0), 3, 2, 2, 2)
     idata = from_namedtuple(
@@ -305,6 +327,51 @@ end
             ]
             @test wide.columns[Symbol("matrix[feature=x, class=A]")] == collect(101.0:106.0)
             @test wide.columns[Symbol("matrix[feature=y, class=B]")] == collect(119.0:124.0)
+
+            @test Rastro.normalize_names(
+                [
+                    "mu, sigma",
+                    "matrix[feature=x, class=A],matrix[feature=y, class=B]",
+                ]
+            ) == [
+                "mu",
+                "sigma",
+                "matrix[feature=x, class=A]",
+                "matrix[feature=y, class=B]",
+            ]
+            column = "matrix[feature=x, class=A]"
+            selected = load_samples(matrix; vars = ["$column,matrix[feature=y, class=B]"])
+            @test selected.variables == [
+                Symbol("matrix[feature=x, class=A]"),
+                Symbol("matrix[feature=y, class=B]"),
+            ]
+            code, out, err = capture_main(
+                [
+                    "corner",
+                    matrix,
+                    "-o",
+                    joinpath(directory, "column.png"),
+                    "--vars",
+                    column,
+                ]
+            )
+            @test code == 0
+            @test !occursin("not found", err)
+            @test !occursin("rastro:", err)
+            file_is_format(joinpath(directory, "column.png"), ".png")
+
+            nan_path = write_unrelated_nan(joinpath(directory, "nan.nc"))
+            kept = load_samples(nan_path; vars = ["mu"])
+            @test kept.chain == [1, 1, 2, 2]
+            @test kept.draw == [1, 2, 1, 2]
+            @test kept.columns[:mu] == [10.0, 20.0, 30.0, 40.0]
+            paired = load_samples(nan_path; vars = ["mu", "eta"])
+            @test paired.chain == [1, 2, 2]
+            @test paired.draw == [1, 1, 2]
+            @test paired.columns[:mu] == [10.0, 30.0, 40.0]
+            @test paired.columns[:eta] == [1.0, 3.0, 4.0]
+            @test_throws RastroError load_samples(nan_path; vars = ["theta"])
+            @test_throws RastroError load_samples(nan_path)
         end
     end
 

@@ -175,12 +175,36 @@ function load_optional_config(path::Union{Nothing, AbstractString})
     return load_config(stripped)
 end
 
+function split_parameters(text::AbstractString)
+    parts = String[]
+    buffer = Char[]
+    depth = 0
+    for char in text
+        if char == '['
+            depth += 1
+            push!(buffer, char)
+        elseif char == ']'
+            depth > 0 && (depth -= 1)
+            push!(buffer, char)
+        elseif char == ',' && depth == 0
+            push!(parts, String(buffer))
+            empty!(buffer)
+        else
+            push!(buffer, char)
+        end
+    end
+    push!(parts, String(buffer))
+    return parts
+end
+
 function normalize_names(vars::AbstractVector)::Vector{String}
     names = String[]
     for var in vars
-        name = strip(String(var))
-        isempty(name) && throw(RastroError("parameter name is empty"))
-        push!(names, name)
+        for piece in split_parameters(String(var))
+            name = strip(piece)
+            isempty(name) && throw(RastroError("parameter name is empty"))
+            push!(names, name)
+        end
     end
     return names
 end

@@ -10,8 +10,8 @@ Plot overlaid posterior corner plots from InferenceData files.
     @option config::Union{Nothing, String} = nothing short = 'c' hint = :file value_name = "FILE"
     "InferenceData group to read."
     @option group::String = "posterior" value_name = "GROUP"
-    "Parameters to plot, in order. Repeat the option or separate names with commas."
-    @option vars::Vector{String} = String[] delimiter = ',' value_name = "NAME"
+    "Parameters to plot, in order. Repeat the option or separate names with commas. Commas inside brackets are kept."
+    @option vars::Vector{String} = String[] value_name = "NAME"
 end
 
 """
@@ -26,8 +26,8 @@ Plot chain traces and marginal densities from an InferenceData file.
     @option config::Union{Nothing, String} = nothing short = 'c' hint = :file value_name = "FILE"
     "InferenceData group to read."
     @option group::String = "posterior" value_name = "GROUP"
-    "Parameters to plot, in order. Repeat the option or separate names with commas."
-    @option vars::Vector{String} = String[] delimiter = ',' value_name = "NAME"
+    "Parameters to plot, in order. Repeat the option or separate names with commas. Commas inside brackets are kept."
+    @option vars::Vector{String} = String[] value_name = "NAME"
 end
 
 """

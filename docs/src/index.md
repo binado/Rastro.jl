@@ -35,7 +35,8 @@ Each positional argument is an InferenceData `.nc` file. More than one file
 overlays the posteriors. `-o` / `--output` selects the file, and the extension
 selects PDF, PNG, or SVG. `--group` chooses the InferenceData group and
 defaults to `posterior`. `--vars` chooses parameters, in order. Repeat it or
-separate names with commas.
+separate names with commas. A comma inside brackets stays in the name, so
+`--vars 'matrix[feature=x, class=A]'` selects that column.
 
 ## Trace plots
 
