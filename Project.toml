@@ -1,0 +1,40 @@
+name = "Rastro"
+uuid = "fbf1a721-09eb-461d-adf0-70cc32f3fc90"
+version = "0.1.0-DEV"
+authors = ["Bernardo Porto Veronese <36862109+binado@users.noreply.github.com>"]
+
+[deps]
+Arguably = "5390b3fb-a76d-4048-847d-bdf1a10c8655"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+Colors = "5ae59095-9a9b-59fe-a467-6f913c188581"
+DimensionalData = "0703355e-b756-11e9-17c0-8b28908087d0"
+InferenceObjects = "b5cf5a8d-e756-4ee3-b014-01d49d192c00"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+NCDatasets = "85f8d34a-cbdd-5861-8df4-14fed0d494ab"
+PairPlots = "43a3c2be-4208-490b-832a-a21dcd55d7da"
+StructUtils = "ec057cc2-7a8d-4b58-b3b3-92acb9f63b42"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[compat]
+Aqua = "0.8"
+Arguably = "0.4"
+CairoMakie = "0.15"
+Colors = "0.13"
+DimensionalData = "0.30"
+InferenceObjects = "0.4.17"
+JSON = "1.13"
+NCDatasets = "0.14"
+PairPlots = "3"
+StructUtils = "2.12"
+TOML = "1"
+Test = "1"
+julia = "1.12"
+
+[apps.rastro]
+
+[extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Aqua", "Test"]
